@@ -42,9 +42,9 @@ output,code,#time{font:12px ui-monospace,monospace}output{padding:4px 7px;border
 <input type="range" id="seek" min="0" step=".001" aria-label="Batch timeline">
 <span id="time"></span><select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
 </div>
-<div class="bar"><label><input type="checkbox" id="inject"><b>Double feed</b></label>
-<label>On pick <select id="pick"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
-<label>Outcome <select id="kind"><option value="hold">Held at nip</option><option value="assist">Short of nip</option><option value="escape">Escaped double</option></select></label>
+<div class="bar"><label><input type="checkbox" id="inject" checked autocomplete="off"><b>Double feed</b></label>
+<label>On pick <select id="pick" autocomplete="off"><option>1</option><option selected>2</option><option>3</option><option>4</option></select></label>
+<label>Outcome <select id="kind" autocomplete="off"><option value="hold">Held at nip</option><option value="assist">Short of nip</option><option value="escape">Escaped double</option></select></label>
 <strong id="count"></strong></div>
 </main>
 <footer><span>Drag to orbit · Scroll to zoom · ← → step · Space to play</span><span>Firmware replay · Illustrative motion and timing · Untested transport</span></footer>
@@ -326,8 +326,11 @@ function go(t,play=false){
 }
 function step(d){go(rows[Math.min(rows.length-1,Math.max(0,sample(clock).i+d))].start)}
 function toggle(){go(clock>=total?0:clock,!playing)}
+function selectedScenario(){
+ return $('inject').checked?$('kind').value+$('pick').value:'normal';
+}
 function scenarioChange(){
- const next=$('inject').checked?$('kind').value+$('pick').value:'normal';
+ const next=selectedScenario();
  if(next===scenario)return;
  // Rewind only to the first pickup where old and new histories diverge.
  const pick=Math.min(...[next,scenario].map(k=>k==='normal'?5:+k.slice(-1)));
@@ -358,7 +361,7 @@ function frame(now){
  if(playing)go(clock+Math.min(.1,(now-last)/1000)*Number($('speed').value),true);
  last=now;requestAnimationFrame(frame)
 }
-prepare('normal');go(0,!matchMedia('(prefers-reduced-motion: reduce)').matches);requestAnimationFrame(frame)
+prepare(selectedScenario());go(0,!matchMedia('(prefers-reduced-motion: reduce)').matches);requestAnimationFrame(frame)
 
 </script>
 </html>
